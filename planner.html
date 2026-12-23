@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>My plan | Iron Basics</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+  <main>
+    <h1>Your weekly plan</h1>
+    <div class="card grid">
+      <label>Age<input id="age" type="number" min="13" max="80" /></label><label>Gender<select id="sex">
+          <option value="m">Male</option>
+          <option value="f">Female</option>
+        </select></label>
+      <label>Height (cm)<input id="ht" type="number" min="120" max="230" /></label><label>Weight (kg)<input id="wt"
+          type="number" min="30" max="250" /></label>
+      <label>Goal<select id="goal">
+          <option value="loss">Weight loss</option>
+          <option value="gain">Weight gain</option>
+          <option value="fit">Fit body</option>
+          <option value="muscle">Bodybuilding</option>
+        </select></label>
+      <label>Days per week<select id="days">
+          <option>3</option>
+          <option>4</option>
+          <option>5</option>
+        </select></label>
+      <label>Medical condition, injury or pregnancy?<select id="med">
+          <option value="no">No</option>
+          <option value="yes">Yes</option>
+        </select></label>
+    </div>
+    <button id="go">Make my plan</button>
+    <div id="out"></div>
+  </main>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const ids = ["age", "sex", "ht", "wt", "goal", "days", "med"];
+    function make(u) {
+      if (u.med == "yes") {
+        $("out").innerHTML =
+          "<p class=card>Please see a doctor before starting. They can tell you which exercise and food are safe for you.</p>";
+        return;
+      }
+      let food = "";
+      const bmi = u.wt / (u.ht / 100) ** 2;
+      if (u.age < 18)
+        food =
+          "Under 18: no calorie targets. Eat regular balanced meals and train with adult supervision.";
+      else if (u.goal == "loss" && bmi < 18.5) {
+        food =
+          "Your BMI is already low, so weight loss is not advised. Please talk to a doctor.";
+      } else {
+        const bmr =
+          10 * u.wt + 6.25 * u.ht - 5 * u.age + (u.sex == "m" ? 5 : -161),
+          tdee = bmr * 1.45;
+        const change = { loss: -350, gain: 350, fit: 0, muscle: 250 }[u.goal];
+        const cal =
+          Math.round(
+            Math.max(tdee + change, bmr, u.sex == "m" ? 1500 : 1200) / 50,
+          ) * 50;
+        food = `BMI ${bmi.toFixed(1)}. About ${cal} kcal and ${Math.round(Math.min(u.wt, 25 * (u.ht / 100) ** 2) * 1.4)} g protein per day (estimate).`;
+      }
+      const split = {
+        3: ["chest arms", "legs abs", "back shoulders"],
+        4: ["chest arms", "legs", "back shoulders", "legs abs"],
+        5: ["chest", "back", "legs", "shoulders arms", "legs abs"],
+      }[u.days];
+      const slots = { 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4] }[
+        u.days
+      ];
+      const reps =
+        u.goal == "loss"
+          ? "3 x 12-15"
+          : u.goal == "muscle"
+            ? "4 x 8-12"
+            : "3 x 10-12";
+      $("out").innerHTML =
+        `<p class=card>${food}</p>` +
+        ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+          .map((d, i) => {
+            const k = slots.indexOf(i);
+            if (k < 0)
+              return `<div class=card><b>${d}</b>: Rest or light walk</div>`;
+            const list = EX.filter((e) => split[k].split(" ").includes(e[1]))
+              .map(
+                (e) =>
+                  `<li>${e[0]}: ${e[1] == "abs" ? "3 rounds" : reps}</li>`,
+              )
+              .join("");
+            return `<div class=card><b>${d}: ${split[k]}</b><p>5-10 min warm-up first, stretch after.</p><ul>${list}</ul>${u.goal == "loss" ? "Then 20 min cardio." : ""}</div>`;
+          })
+          .join("");
+    }
+    $("go").onclick = () => {
+      const u = {};
+      ids.forEach((i) => (u[i] = $(i).value));
+      if (
+        !(
+          u.age >= 13 &&
+          u.age <= 80 &&
+          u.ht >= 120 &&
+          u.ht <= 230 &&
+          u.wt >= 30 &&
+          u.wt <= 250
+        )
+      ) {
+        $("out").textContent =
+          "Enter a valid age (13-80), height and weight.";
+        return;
+      }
+      try {
+        localStorage.setItem("user", JSON.stringify(u));
+      } catch (e) { }
+      make(u);
+    };
+    const s = load();
+    if (s) {
+      ids.forEach((i) => ($(i).value = s[i]));
+      make(s);
+    }
+  </script>
+  <script src="js/animation.js"></script>
+</body>
+
+</html>

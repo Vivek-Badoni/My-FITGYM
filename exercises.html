@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Exercises | Iron Basics</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    main {
+      max-width: 1150px;
+    }
+
+    h1,
+    .intro {
+      text-align: center;
+    }
+
+    .intro {
+      color: var(--mute);
+    }
+
+    #search {
+      display: block;
+      max-width: 420px;
+      margin: 20px auto;
+      border-radius: 30px;
+      text-align: center;
+    }
+
+    #pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    #pills button {
+      background: transparent;
+      color: var(--acc);
+      border-radius: 30px;
+      padding: 8px 20px;
+      text-transform: capitalize;
+    }
+
+    #pills button.on {
+      background: var(--acc);
+      color: #0c0b0a;
+    }
+
+    .exercise {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .exercise[hidden] {
+      display: none;
+    }
+
+    .exercise::before {
+      content: attr(data-part);
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 1;
+      padding: 2px 14px;
+      border-radius: 30px;
+      background: #000c;
+      color: var(--acc);
+      text-transform: capitalize;
+      font-size: 0.85rem;
+    }
+
+    .exercise .photo {
+      overflow: hidden;
+    }
+
+    .exercise img {
+      aspect-ratio: 4 / 3;
+      cursor: zoom-in;
+      transition: transform 0.5s;
+    }
+
+    .exercise:hover {
+      box-shadow: 0 10px 30px #d4af6a33;
+    }
+
+    .exercise:hover img {
+      transform: scale(1.08);
+    }
+
+    .exercise h3,
+    .exercise p {
+      margin: 8px 18px;
+    }
+
+    .exercise a {
+      margin: auto 18px 18px;
+      padding: 8px;
+      border: 1px solid var(--acc);
+      border-radius: 30px;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .exercise a:hover {
+      background: var(--acc);
+      color: #0c0b0a;
+    }
+
+    #zoom {
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: zoom-out;
+    }
+
+    #zoom img {
+      display: block;
+      width: 90vw;
+      max-width: 900px;
+      max-height: 85vh;
+      object-fit: contain;
+    }
+
+    #zoom::backdrop {
+      background: rgba(0, 0, 0, 0.9);
+    }
+
+    body .hero.banner {
+      position: relative;
+      overflow: hidden;
+      padding: 50px 10px;
+      background: #161412;
+    }
+
+    .banner video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.35;
+    }
+
+    body .hero.banner {
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
+      border-radius: 0;
+      border-left: 0;
+      border-right: 0;
+      height: 45vh;
+      object-fit: cover;
+
+    }
+
+    body {
+      overflow-x: hidden;
+    }
+
+    .banner h1,
+    .banner p {
+      position: relative;
+    }
+
+    .banner h1 {
+      max-width: none;
+      margin: 30px auto 10px;
+      color: var(--acc);
+    }
+
+    .banner .intro {
+      color: var(--ink);
+      margin-bottom: 0;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <section class="hero banner">
+      <video src="images/topvid.mp4" autoplay muted loop playsinline></video>
+      <h1>Exercises</h1>
+      <p class="intro">Strength: 3 sets of 8 to 12 reps, rest 60 to 90 seconds. Stop if you feel sharp pain.</p>
+    </section>
+    <input id="search" placeholder="Search exercise..." aria-label="Search exercise" />
+    <div id="pills">
+      <button data-part="all">all</button>
+      <button data-part="chest">chest</button>
+      <button data-part="back">back</button>
+      <button data-part="shoulders">shoulders</button>
+      <button data-part="arms">arms</button>
+      <button data-part="legs">legs</button>
+      <button data-part="abs">abs</button>
+      <button data-part="cardio">cardio</button>
+    </div>
+    <div class="grid">
+      <div class="card exercise" data-part="chest">
+        <div class="photo"><img src="images/chest/push-up.png" alt="Push-up" /></div>
+        <h3>Push-up</h3>
+        <p>Hands under shoulders, body straight, lower chest to floor and push up.</p>
+        <p><b>Avoid:</b> Hips sagging</p>
+        <a target="_blank" href="https://www.youtube.com/results?search_query=Push-up%20proper%20form">Watch video</a>
+      </div>
+      <div class="card exercise" data-part="chest">
+        <div class="photo"><img src="images/chest/dumbbell-press.png" alt="Dumbbell bench press" /></div>
+        <h3>Dumbbell bench press</h3>
+        <p>Lie on bench, lower weights to chest level, press up.</p>
+        <p><b>Avoid:</b> Elbows flared wide</p>
+        <a target="_blank"
+          href="https://www.youtube.com/results?search_query=Dumbbell%20bench%20press%20proper%20form">Watch video</a>
+      </div>
+      <div class="card exercise" data-part="chest">
+        <div class="photo"><img src="images/chest/incline.png" alt="Incline dumbbell press" /></div>
+        <h3>Incline dumbbell press</h3>
+        <p>Set bench to about 30 degrees, press weights up.</p>
+        <p><b>Avoid:</b> Bench set too steep</p>
+        <a target="_blank"
+          href="https://www.youtube.com/results?search_query=Incline%20dumbbell%20press%20proper%20form">Watch video</a>
+      </div>
+      <div class="card exercise" data-part="chest">
+        <div class="photo"><img src="images/chest/dumbbell-fly.png" alt="Dumbbell fly" /></div>
+        <h3>Dumbbell fly</h3>
+        <p>Arms slightly bent, open wide, bring back together.</p>
+        <p><b>Avoid:</b> Going too deep</p>
+        <a target="_blank" href="https://www.youtube.com/results?search_query=Dumbbell%20fly%20proper%20form">Watch
+          video</a>
+      </div>
+      <div class="card exercise" data-part="chest">
+        <div class="photo"><img src="images/chest/chest-press.png" alt="Chest press machine" /></div>
+        <h3>Chest press machine</h3>
+        <p>Handles at mid chest, push forward, return slowly.</p>
+        <p><b>Avoid:</b> Shoulders lifting off the pad</p>
+        <a target="_blank"
+          href="https://www.youtube.com/results?search_query=Chest%20press%20machine%20proper%20form">Watch video</a>
+      </div>
+      <div class="card exercise" data-part="back">
+        <div class="photo"><img src="images/back/lat-pull.png" alt="Lat pulldown" /></div>
+        <h3>Lat pulldown</h3>
+        <p>Pull bar to upper chest, squeeze back, return slowly.</p>
+        <p><b>Avoid:</b> Swinging the body</p>
+        <a target="_blank" href="https://www.youtube.com/results?search_query=Lat%20pulldown%20proper%20form">Watch
+          video</a>
+      </div>
+      <div class="card exercise" data-part="back">
+        <div class="photo"><img src="images/back/one-arm.png" alt="One-arm dumbbell row" /></div>
+        <h3>One-arm dumbbell row</h3>
+        <p>Support one hand on bench, pull weight to hip.</p>
+        <p><b>Avoid:</b> Twisting the torso</p>
+        <a target="_blank"
+          href="https://www.youtube.com/results?search_query=One-arm%20dumbbell%20row%20proper%20form">Watch video</a>
+      </div>
+      <div class="card exercise" data-part="back">
+        <div class="photo"><img src="images/back/cable-row.png" alt="Seated cable row" /></div>
+        <h3>Seated cable row</h3>
+        <p>Sit tall, pull handle to stomach.</p>
+        <p><b>Avoid:</b> Rocking back and forth</p>
+        <a target="_blank"
+          href="https://www.youtube.com/results?search_query=Seated%20cable%20row%20proper%20form">Watch video</a>
+      </div>
+      <div class="card exercise" data-part="back">
+        <div class="photo"><img src="images/back/assist-pull-up.png" alt="Assisted pull-up" /></div>
+        <h3>Assisted pull-up</h3>
+        <p>Pull chest toward the bar, lower fully with control.</p>
+        <p><b>Avoid:</b> Dropping quickly</p>
+        <a target="_blank" href="https://www.youtube.com/results?search_query=Assisted%20pull-up%20proper%20form">Watch
+          video</a>
+      </div>
+      <div class="card exercise" data-part="back">
+        <div class="photo"><img src="images/back/extension.png" alt="Back extension" /></div>
+        <h3>Back extension</h3>
+        <p>Hinge at hips, raise until body is straight.</p>
+        <p><b>Avoid:</b> Over-arching at the top</p>
+        <a target="_blank" href="https://www.youtube.com/results?search_query=Back%20extension%20proper%20form">Watch
+          video</a>
+      </div>
+      <div class="card exercise" data-part="shoulders">
+        <div class="photo"><img src="images/shoulders/shoulder-press.png" alt="Dumbbell shoulder press" /></div>
+        <h3>Dumbbell shoulder press</h3>
+        <p>Press weights from shoulder height to overhead.</p>
+        <p><b>Avoid:</b> Arching lower back</p>
+        <a target="_blank"
+          href="https://www.youtube.com/results?search_query=Dumbbell%20shoulder%20press%20proper%20form">Watch
+          video</a>
+      </div>
+      <div class="card exercise" data-part="shoulders">
+        <div class="photo"><img src="images/shoulders/lateral-raise.png" alt="Lateral raise" /></div>
+        <h3>Lateral raise</h3>
+        <p>Raise light weights sideways to shoulder height.</p>
+        <p><b>Avoid:</b> Using weights that are too heavy</p>
+        <a target="_blank" href="https://www.youtube.com/results?search_query=Lateral%20raise%20proper%20form">Watch
+          video</a>
+      </div>
+      <div class="card exercise" data-part="shoulders">
+        <div class="photo"><img src="images/shoulders/front-raise.png" alt="Front raise" /></div>
+        <h3>Front raise</h3>
+        <p>Lift light weights forward to shoulder height.</p>
+        <p><b>Avoid:</b> Swinging the body</p>
+        <a target="_blank" href="https://www.youtube.com/results?search_query=Front%20raise%20proper%20form">Watch
+          video</a>
+      </div>
+      <div class="card exercise" data-part="shoulders">
+        <div class="photo"><img src="images/shoulders/rear-delt.png" alt="Rear delt fly" /></div>
+        <h3>Rear delt fly</h3>
+        <p>Bend forward, open arms out to the sides.</p>
+        <p><b>Avoid:</b> Rounding the back</p>
+        <a target="_blank" href="https://www.youtube.com/results?search_query=Rear%20delt%20fly%20proper%20form">Watch
+          video</a>
+      </div>
+      <div class="card exercise" data-part="shoulders">
+        <div class="photo"><img src="images/shoulders/face-pull.png" alt="Face pull" /></div>
+        <h3>Face pull</h3>
+        <p>Pull rope toward face, elbows high.</p>
+        <p><b>Avoid:</b> Using too much weight</p>
+        <a target="_blank" href="https://www.youtube.com/results?search_query=Face%20pull%20proper%20form">Watch
+          video</a>
+      </div>
+      <div class="card exercise" data-part="arms">
+        <div class="photo"><img src="images/arms/dumbbell-curl.png" alt="Dumbbell curl" /></div>
+        <h3>Dumbbell curl</h3>
+        <p>Keep elbows at sides, curl up, lower slowly.</p>
+        <p><b>Avoid:</b> Swinging</p>
+        <a target="_blank" href="https://www.youtube.com/results?search_query=Dumbbell%20curl%20proper%20form">Watch
+          video</a>
+      </div>
+      <div class="card exercise" data-part="arms">
+        <div class="photo"><img src="images/arms/bench-dip.png" alt="Bench dip" /></div>
+        <h3>Bench dip</h3>
+        <p>Hands on bench, bend elbows to lower, push up.</p>
+        <p><b>Avoid:</b> Shoulders rolling forward</p>
+        <a target="_blank" href="https://www.youtube.com/results?search_query=Bench%20dip%20proper%20form">Watch
+          video</a>
+      </div>
+      <div class="card exercise" data-part="arms">
+        <div class="photo"><img src="images/arms/hammer-curl.png" alt="Hammer curl" /></div>
+        <h3>Hammer curl</h3>
+        <p>Palms facing each other, curl up.</p>
+        <p><b>Avoid:</b> Elbows moving forward</p>
+        <a target="_blank" href="https://www.youtube.com/results?search_query=Hammer%20curl%20proper%20form">Watch
+          video</a>
+      </div>
+      <div class="card exercise" data-part="arms">
+        <div class="photo"><img src="images/arms/triceps-push-down.png" alt="Triceps pushdown" /></div>
+        <h3>Triceps pushdown</h3>
+        <p>Elbows at sides, push the bar down.</p>
+        <p><b>Avoid:</b> Elbows flaring out</p>
+        <a target="_blank" href="https://www.youtube.com/results?search_query=Triceps%20pushdown%20proper%20form">Watch
+          video</a>
+      </div>
+      <div class="card exercise" data-part="arms">
+        <div class="photo"><img src="images/arms/overhead.png" alt="Overhead triceps extension" /></div>
+        <h3>Overhead triceps extension</h3>
+        <p>Hold weight overhead, bend and straighten elbows.</p>
+        <p><b>Avoid:</b> Arching lower back</p>
+        <a target="_blank"
+          href="https://www.youtube.com/results?search_query=Overhead%20triceps%20extension%20proper%20form">Watch
+          video</a>
+      </div>
+      <div class="card exercise" data-part="legs">
+        <div class="photo"><img src="images/legs/squat.png" alt="Squat" /></div>
+        <h3>Squat</h3>
+        <p>Feet shoulder width, sit back and down, drive up.</p>
+        <p><b>Avoid:</b> Knees caving in</p>
+        <a target="_blank" href="https://www.youtube.com/results?search_query=Squat%20proper%20form">Watch video</a>
+      </div>
+      <div class="card exercise" data-part="legs">
+        <div class="photo"><img src="images/legs/leg-lunches.png" alt="Lunge" /></div>
+        <h3>Lunge</h3>
+        <p>Step forward, lower back knee, push back.</p>
+        <p><b>Avoid:</b> Short, unstable step</p>
+        <a target="_blank" href="https://www.youtube.com/results?search_query=Lunge%20proper%20form">Watch video</a>
+      </div>
+      <div class="card exercise" data-part="legs">
+        <div class="photo"><img src="images/legs/romanian-deadlift.png" alt="Romanian deadlift" /></div>
+        <h3>Romanian deadlift</h3>
+        <p>Soft knees, push hips back, keep back flat.</p>
+        <p><b>Avoid:</b> Rounding the back</p>
+        <a target="_blank" href="https://www.youtube.com/results?search_query=Romanian%20deadlift%20proper%20form">Watch
+          video</a>
+      </div>
+      <div class="card exercise" data-part="legs">
+        <div class="photo"><img src="images/legs/leg-press.png" alt="Leg press" /></div>
+        <h3>Leg press</h3>
+        <p>Push platform away, stop before knees lock.</p>
+        <p><b>Avoid:</b> Lower back lifting off the seat</p>
+        <a target="_blank" href="https://www.youtube.com/results?search_query=Leg%20press%20proper%20form">Watch
+          video</a>
+      </div>
+      <div class="card exercise" data-part="legs">
+        <div class="photo"><img src="images/legs/calf-raise.png" alt="Calf raise" /></div>
+        <h3>Calf raise</h3>
+        <p>Rise onto toes, pause, lower slowly.</p>
+        <p><b>Avoid:</b> Bouncing</p>
+        <a target="_blank" href="https://www.youtube.com/results?search_query=Calf%20raise%20proper%20form">Watch
+          video</a>
+      </div>
+      <div class="card exercise" data-part="abs">
+        <div class="photo"><img src="images/abs/plank.png" alt="Plank" /></div>
+        <h3>Plank</h3>
+        <p>Forearms down, hold body in a straight line.</p>
+        <p><b>Avoid:</b> Holding breath</p>
+        <a target="_blank" href="https://www.youtube.com/results?search_query=Plank%20proper%20form">Watch video</a>
+      </div>
+      <div class="card exercise" data-part="abs">
+        <div class="photo"><img src="images/abs/crunch.png" alt="Crunch" /></div>
+        <h3>Crunch</h3>
+        <p>Lift shoulders using abs, lower slowly.</p>
+        <p><b>Avoid:</b> Pulling the neck</p>
+        <a target="_blank" href="https://www.youtube.com/results?search_query=Crunch%20proper%20form">Watch video</a>
+      </div>
+      <div class="card exercise" data-part="abs">
+        <div class="photo"><img src="images/abs/lying-leg-raise.png" alt="Leg raise" /></div>
+        <h3>Leg raise</h3>
+        <p>Lie down, lift legs, lower with control.</p>
+        <p><b>Avoid:</b> Lower back arching</p>
+        <a target="_blank" href="https://www.youtube.com/results?search_query=Leg%20raise%20proper%20form">Watch
+          video</a>
+      </div>
+      <div class="card exercise" data-part="abs">
+        <div class="photo"><img src="images/abs/mountain-climber.png" alt="Mountain climber" /></div>
+        <h3>Mountain climber</h3>
+        <p>From push-up position, drive knees forward in turn.</p>
+        <p><b>Avoid:</b> Hips too high</p>
+        <a target="_blank" href="https://www.youtube.com/results?search_query=Mountain%20climber%20proper%20form">Watch
+          video</a>
+      </div>
+      <div class="card exercise" data-part="abs">
+        <div class="photo"><img src="images/abs/dead-bug.png" alt="Dead bug" /></div>
+        <h3>Dead bug</h3>
+        <p>Lie on back, extend opposite arm and leg.</p>
+        <p><b>Avoid:</b> Back leaving the floor</p>
+        <a target="_blank" href="https://www.youtube.com/results?search_query=Dead%20bug%20proper%20form">Watch
+          video</a>
+      </div>
+      <div class="card exercise" data-part="cardio">
+        <div class="photo"><img src="images/cardio/cycling.png" alt="Brisk walk or cycling" /></div>
+        <h3>Brisk walk or cycling</h3>
+        <p>Keep a pace where talking is possible but not easy.</p>
+        <p><b>Avoid:</b> Starting too fast</p>
+        <a target="_blank"
+          href="https://www.youtube.com/results?search_query=Brisk%20walk%20or%20cycling%20proper%20form">Watch
+          video</a>
+      </div>
+      <div class="card exercise" data-part="cardio">
+        <div class="photo"><img src="images/cardio/jogging.png" alt="Jogging" /></div>
+        <h3>Jogging</h3>
+        <p>Easy pace, land softly, relax shoulders.</p>
+        <p><b>Avoid:</b> Starting too fast</p>
+        <a target="_blank" href="https://www.youtube.com/results?search_query=Jogging%20proper%20form">Watch video</a>
+      </div>
+      <div class="card exercise" data-part="cardio">
+        <div class="photo"><img src="images/cardio/jump-rope.png" alt="Skipping rope" /></div>
+        <h3>Skipping rope</h3>
+        <p>Small jumps, turn rope with wrists.</p>
+        <p><b>Avoid:</b> Jumping too high</p>
+        <a target="_blank" href="https://www.youtube.com/results?search_query=Skipping%20rope%20proper%20form">Watch
+          video</a>
+      </div>
+      <div class="card exercise" data-part="cardio">
+        <div class="photo"><img src="images/cardio/elliptical.png" alt="Elliptical trainer" /></div>
+        <h3>Elliptical trainer</h3>
+        <p>Stand tall, move in a smooth rhythm.</p>
+        <p><b>Avoid:</b> Leaning on the handles</p>
+        <a target="_blank"
+          href="https://www.youtube.com/results?search_query=Elliptical%20trainer%20proper%20form">Watch video</a>
+      </div>
+      <div class="card exercise" data-part="cardio">
+        <div class="photo"><img src="images/cardio/jumping-jacks.png" alt="Jumping jacks" /></div>
+        <h3>Jumping jacks</h3>
+        <p>Jump feet out while raising arms, return.</p>
+        <p><b>Avoid:</b> Landing hard</p>
+        <a target="_blank" href="https://www.youtube.com/results?search_query=Jumping%20jacks%20proper%20form">Watch
+          video</a>
+      </div>
+    </div>
+  </main>
+  <dialog id="zoom"><img id="bigPic" src="" alt="" /></dialog>
+  <script src="js/app.js"></script>
+  <script>
+    const search = document.getElementById("search");
+    const buttons = document.querySelectorAll("#pills button");
+    let part = location.hash.slice(1);
+    if (![...buttons].some((b) => b.dataset.part === part)) part = "all";
+
+    function filter() {
+      const text = search.value.toLowerCase();
+      document.querySelectorAll(".exercise").forEach((card) => {
+        const partOk = part === "all" || card.dataset.part === part;
+        const name = card.querySelector("h3").textContent.toLowerCase();
+        card.hidden = !(partOk && name.includes(text));
+      });
+      buttons.forEach((b) => b.classList.toggle("on", b.dataset.part === part));
+    }
+    buttons.forEach((b) => {
+      b.onclick = () => { part = b.dataset.part; filter(); };
+    });
+    search.oninput = filter;
+    filter();
+
+    // click on photo to zoom
+    const zoom = document.getElementById("zoom");
+    const bigPic = document.getElementById("bigPic");
+    document.querySelectorAll(".exercise img").forEach((img) => {
+      img.onclick = () => {
+        bigPic.src = img.src;
+        bigPic.alt = img.alt;
+        zoom.showModal();
+        bigPic.animate(
+          [{ opacity: 0, transform: "scale(0.7)" }, { opacity: 1, transform: "scale(1)" }],
+          { duration: 250 }
+        );
+      };
+    });
+    zoom.onclick = () => zoom.close();
+  </script>
+  <script src="js/animation.js"></script>
+</body>
+
+</html>

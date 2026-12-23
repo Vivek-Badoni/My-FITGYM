@@ -1,0 +1,262 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@300;400;500;600&display=swap");
+
+:root {
+  color-scheme: dark;
+  --bg: #0c0b0a;
+  --card: #161412;
+  --ink: #f3ede2;
+  --mute: #b3a996;
+  --acc: #d4af6a;
+  --line: #3a3225;
+  --plate: #d4af6a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 300 17px/1.7 "Jost", system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+h1 {
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+}
+
+h2 {
+  font-size: 2.2rem;
+  margin-top: 56px;
+  color: var(--acc);
+}
+
+h3 {
+  font-size: 1.5rem;
+  margin: 12px 0 6px;
+}
+
+a {
+  color: var(--acc);
+}
+
+/* Navbar */
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 32px;
+  padding: 18px 5%;
+  background: #080706f2;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+nav a {
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 400;
+  padding-bottom: 4px;
+  border-bottom: 1px solid transparent;
+}
+
+nav a:hover,
+nav a.on {
+  color: var(--acc);
+  border-bottom-color: var(--acc);
+}
+
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 32px 5%;
+}
+
+/* Hero banner */
+body .hero {
+  padding: 80px 8%;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--ink);
+  background:
+    linear-gradient(90deg, #0c0b0ade, #55331266),
+    url("../images/hero.jpg") center / cover,
+    #161412;
+}
+
+.hero h1 {
+  max-width: 14ch;
+  margin-top: 0;
+}
+
+/* Buttons and inputs */
+input,
+select,
+button,
+.btn {
+  font: inherit;
+  width: 100%;
+  padding: 12px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+}
+
+button,
+.btn,
+body .hero .btn,
+body .cta .btn {
+  display: inline-block;
+  width: auto;
+  padding: 12px 28px;
+  background: var(--acc);
+  color: #0c0b0a;
+  border: 1px solid var(--acc);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+body .hero .outline {
+  background: transparent;
+  color: var(--acc);
+  border: 1px solid var(--acc);
+}
+
+label {
+  display: block;
+  color: var(--mute);
+}
+
+/* Cards */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 22px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 20px;
+  margin-bottom: 12px;
+  transition: border-color 0.3s, transform 0.3s;
+}
+
+.card:hover {
+  border-color: var(--acc);
+}
+
+.card[hidden] {
+  display: none;
+}
+
+.card img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  display: block;
+}
+
+.tile {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.tile:hover {
+  transform: translateY(-5px);
+}
+
+.tile b {
+  display: block;
+  margin-top: 10px;
+  font: 700 1.6rem "Cormorant Garamond", Georgia, serif;
+}
+
+.tile span {
+  color: var(--mute);
+}
+
+.steps {
+  padding: 0;
+  list-style-position: inside;
+}
+
+body .cta {
+  background: var(--card);
+  border: 1px solid var(--acc);
+  border-radius: 4px;
+}
+
+/* Hero ka text ek-ek karke aayega */
+@keyframes aao {
+  from {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.hero h1,
+.hero p,
+.hero .buttons {
+  animation: aao 0.8s ease both;
+}
+
+.hero p {
+  animation-delay: 0.3s;
+}
+
+.hero .buttons {
+  animation-delay: 0.6s;
+}
+
+/* Button chamkega */
+@keyframes glow {
+  50% {
+    box-shadow: 0 0 24px #d4af6a;
+  }
+}
+
+.hero .btn:first-child {
+  animation: glow 2s infinite;
+}
+
+/* Card pe mouse le jao to photo zoom hogi */
+.tile img {
+  transition: transform 0.5s;
+}
+
+.tile:hover img {
+  transform: scale(1.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .hero *,
+  .tile img {
+    animation: none !important;
+    transition: none !important;
+  }
+}
