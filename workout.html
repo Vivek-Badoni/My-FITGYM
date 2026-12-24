@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Workout | Iron Basics</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+        main {
+            max-width: 520px;
+            padding: 20px 16px;
+        }
+
+        .bar {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .bar button {
+            border-radius: 12px;
+            padding: 10px 20px;
+        }
+
+        #cancel,
+        #timer {
+            background: transparent;
+            color: var(--acc);
+        }
+
+        select {
+            margin-top: 14px;
+            text-transform: capitalize;
+        }
+
+        #thumbs {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 16px 0 8px;
+        }
+
+        #thumbs button {
+            flex: 0 0 84px;
+            height: 84px;
+            padding: 0;
+            background: #fff;
+            border: 2px solid var(--line);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        #thumbs button.on {
+            border: 3px solid var(--acc);
+        }
+
+        #thumbs img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #big {
+            display: block;
+            width: 100%;
+            height: 240px;
+            object-fit: contain;
+            background: #fff;
+            border-radius: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+        }
+
+        td,
+        th {
+            padding: 8px 3px;
+        }
+
+        td input {
+            padding: 8px 2px;
+            text-align: center;
+        }
+
+        tr.done {
+            background: #2f9e5533;
+        }
+
+        td button {
+            padding: 6px 14px;
+            border-radius: 10px;
+            background: var(--line);
+            color: var(--ink);
+            border-color: var(--line);
+        }
+
+        tr.done button {
+            background: #22a355;
+            border-color: #22a355;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <div class="bar">
+            <button id="cancel">Cancel</button>
+            <button id="timer">Rest 60s</button>
+            <button id="finish">Finish</button>
+        </div>
+        <select id="part" aria-label="Body part"></select>
+        <div id="thumbs"></div>
+        <h2 id="name" style="margin-top:10px"></h2>
+        <p id="note" style="color:var(--mute)"></p>
+        <img id="big" alt="" />
+        <h3>Sets</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Previous</th>
+                    <th>Kg</th>
+                    <th>Reps</th>
+                    <th>1RM</th>
+                    <th>&#10003;</th>
+                </tr>
+            </thead>
+            <tbody id="sets"></tbody>
+        </table>
+        <button id="more">+ Add set</button>
+        <p style="color:var(--mute)">1RM is only an estimate. Do not try to lift it without training and a spotter.</p>
+    </main>
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // photo names, same order as in data.js
+        const files = {
+            chest: "push-up dumbbell-press incline dumbbell-fly chest-press",
+            back: "lat-pull one-arm cable-row assist-pull-up extension",
+            shoulders: "shoulder-press lateral-raise front-raise rear-delt face-pull",
+            arms: "dumbbell-curl bench-dip hammer-curl triceps-push-down overhead",
+            legs: "squat leg-lunches romanian-deadlift leg-press calf-raise",
+            abs: "plank crunch lying-leg-raise mountain-climber dead-bug",
+        };
+        const photo = (p, i) => `images/${p}/${files[p].split(" ")[i]}.png`;
+        const get = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+        const old = get("lastWorkout");
+        let today = get("currentWorkout");
+        let part = "chest", index = 0;
+
+        const list = () => EX.filter((e) => e[1] === part);
+        const keep = () => { try { localStorage.setItem("currentWorkout", JSON.stringify(today)); } catch (e) { } };
+
+        function show() {
+            const [name, , how] = list()[index];
+            $("thumbs").innerHTML = list().map((e, i) =>
+                `<button class="${i === index ? "on" : ""}" aria-label="${e[0]}"><img src="${photo(part, i)}" alt="" /></button>`).join("");
+            [...$("thumbs").children].forEach((b, i) => (b.onclick = () => { index = i; show(); }));
+            $("name").textContent = name;
+            $("note").textContent = "Notes: " + how;
+            $("big").src = photo(part, index);
+            $("big").alt = name;
+            drawSets(name);
+        }
+
+        function drawSets(name) {
+            const sets = (today[name] = today[name] || [{}, {}, {}]);
+            $("sets").innerHTML = "";
+            sets.forEach((s, i) => {
+                const prev = old[name] && old[name][i];
+                const rm = s.done && s.kg > 0 ? Math.round(s.kg * (1 + s.reps / 30)) : "-";
+                const row = document.createElement("tr");
+                row.className = s.done ? "done" : "";
+                row.innerHTML = `<td>${prev ? prev.kg + " kg x " + prev.reps : "-"}</td>
+          <td><input type="number" min="0" value="${s.kg ?? ""}" aria-label="Kg" /></td>
+          <td><input type="number" min="1" value="${s.reps ?? ""}" aria-label="Reps" /></td>
+          <td>${rm}</td><td><button aria-label="Set done">&#10003;</button></td>`;
+                const [kg, reps] = row.querySelectorAll("input");
+                kg.oninput = reps.oninput = () => { s.kg = kg.value; s.reps = reps.value; s.done = false; row.className = ""; keep(); };
+                row.querySelector("button").onclick = () => {
+                    if (kg.value === "" || !(reps.value > 0)) return alert("Enter kg and reps (use 0 kg for bodyweight).");
+                    s.done = !s.done; keep(); drawSets(name);
+                };
+                $("sets").append(row);
+            });
+        }
+
+        $("part").innerHTML = Object.keys(files).map((p) => `<option>${p}</option>`).join("");
+        $("part").onchange = () => { part = $("part").value; index = 0; show(); };
+        $("more").onclick = () => { const name = list()[index][0]; today[name].push({}); drawSets(name); };
+
+        let clock;
+        $("timer").onclick = () => {
+            clearInterval(clock);
+            const end = Date.now() + 60000;
+            clock = setInterval(() => {
+                const left = Math.ceil((end - Date.now()) / 1000);
+                $("timer").textContent = left > 0 ? left + "s" : "Go!";
+                if (left <= 0) clearInterval(clock);
+            }, 200);
+        };
+
+        $("cancel").onclick = () => {
+            if (!confirm("Delete today's entries?")) return;
+            today = {}; keep(); show();
+        };
+        $("finish").onclick = () => {
+            let count = 0;
+            for (const [name, sets] of Object.entries(today)) {
+                const done = sets.filter((s) => s.done);
+                if (done.length) { old[name] = done; count += done.length; }
+            }
+            if (!count) return alert("Tick at least one set first.");
+            try { localStorage.setItem("lastWorkout", JSON.stringify(old)); } catch (e) { return alert("Could not save."); }
+            today = {}; keep(); show();
+            alert("Workout saved: " + count + " sets");
+        };
+
+        show();
+    </script>
+</body>
+
+</html>
