@@ -2,6 +2,8 @@ const pages = [
   ["index", "Home"],
   ["exercises", "Exercises"],
   ["planner", "My plan"],
+  ["workout", "Workout"],
+  ["progress", "Progress"],
   ["diet", "Diet"],
   ["guide", "Guide"],
 ];
