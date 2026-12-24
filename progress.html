@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Progress | Iron Basics</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    canvas { width: 100%; height: auto; }
+    .card button { margin-top: 12px; }
+    #list li { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); }
+    #list button { margin: 4px 0; padding: 2px 12px; }
+    #bmiOut { font-size: 1.4rem; color: var(--acc); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Progress dashboard</h1>
+    <div class="grid">
+      <div class="card">
+        <h3>Weight tracking</h3>
+        <label>Date<input id="date" type="date" /></label>
+        <label>Weight (kg)<input id="weight" type="number" step="0.1" /></label>
+        <button id="add">Save weight</button>
+        <ul id="list" style="padding:0"></ul>
+      </div>
+      <div class="card">
+        <h3>BMI calculator</h3>
+        <label>Height (cm)<input id="h" type="number" /></label>
+        <label>Weight (kg)<input id="w" type="number" /></label>
+        <button id="bmi">Calculate</button>
+        <p id="bmiOut"></p>
+        <p>BMI is only a rough screen. It does not separate muscle from fat. Under 18, ask a doctor, because adult ranges do not apply.</p>
+      </div>
+    </div>
+
+    <h2>Weekly progress</h2>
+    <div class="card"><canvas id="graph" width="900" height="320"></canvas></div>
+
+    <h2>Before / after photos</h2>
+    <p>Photos stay only in this browser. Clearing browser data deletes them.</p>
+    <div class="grid">
+      <div class="card"><h3>Before</h3><img id="beforeImg" alt="Before photo" hidden /><input type="file" accept="image/*" id="before" /></div>
+      <div class="card"><h3>After</h3><img id="afterImg" alt="After photo" hidden /><input type="file" accept="image/*" id="after" /></div>
+    </div>
+  </main>
+  <script src="js/app.js"></script>
+  <script>
+    const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+    const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { alert("Could not save. Storage may be full."); } };
+    let logs = get("weights", []);
+
+    function drawList() {
+      $("list").innerHTML = logs.slice(-7).reverse()
+        .map((l) => `<li>${l.date}: ${l.kg} kg <button data-date="${l.date}">x</button></li>`).join("");
+      $("list").querySelectorAll("button").forEach((b) => {
+        b.onclick = () => { logs = logs.filter((l) => l.date !== b.dataset.date); update(); };
+      });
+    }
+
+    // one point per week: average weight, week starts on Monday
+    function weekly() {
+      const weeks = {};
+      logs.forEach((l) => {
+        const d = new Date(l.date + "T00:00:00Z");
+        d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+        const key = d.toISOString().slice(0, 10);
+        (weeks[key] = weeks[key] || []).push(l.kg);
+      });
+      return Object.entries(weeks).sort().slice(-12)
+        .map(([k, v]) => [k.slice(5), v.reduce((a, b) => a + b) / v.length]);
+    }
+
+    function drawGraph() {
+      const c = $("graph").getContext("2d");
+      const data = weekly();
+      c.clearRect(0, 0, 900, 320);
+      c.font = "16px sans-serif";
+      c.textAlign = "center";
+      c.fillStyle = "#b3a996";
+      if (!data.length) { c.fillText("Save your weight to see the graph", 450, 160); return; }
+      const values = data.map((d) => d[1]);
+      const min = Math.min(...values) - 2, max = Math.max(...values) + 2;
+      const x = (i) => (data.length === 1 ? 450 : 50 + (i * 800) / (data.length - 1));
+      const y = (v) => 270 - ((v - min) / (max - min)) * 230;
+      c.strokeStyle = "#d4af6a";
+      c.lineWidth = 3;
+      c.beginPath();
+      values.forEach((v, i) => (i ? c.lineTo(x(i), y(v)) : c.moveTo(x(i), y(v))));
+      c.stroke();
+      data.forEach(([label, v], i) => {
+        c.fillStyle = "#d4af6a";
+        c.beginPath(); c.arc(x(i), y(v), 6, 0, 7); c.fill();
+        c.fillStyle = "#f3ede2";
+        c.fillText(v.toFixed(1), x(i), y(v) - 14);
+        c.fillText(label, x(i), 305);
+      });
+    }
+
+    function update() { save("weights", logs); drawList(); drawGraph(); }
+
+    const now = new Date();
+    $("date").value = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    $("add").onclick = () => {
+      const date = $("date").value, kg = Number($("weight").value);
+      if (!date || !(kg >= 25 && kg <= 300)) return alert("Enter a date and a valid weight.");
+      logs = logs.filter((l) => l.date !== date).concat({ date, kg }).sort((a, b) => a.date.localeCompare(b.date));
+      update();
+    };
+
+    $("bmi").onclick = () => {
+      const h = $("h").value / 100, w = Number($("w").value);
+      if (!(h >= 1 && h <= 2.5 && w >= 25 && w <= 300)) return ($("bmiOut").textContent = "Enter valid height and weight.");
+      const v = w / (h * h);
+      // Asian Indian adult cut-offs
+      const type = v < 18.5 ? "Underweight" : v < 23 ? "Healthy range" : v < 25 ? "Overweight" : "Obese range";
+      $("bmiOut").textContent = `BMI ${v.toFixed(1)}: ${type}`;
+    };
+
+    // shrink photo before saving so it fits in storage
+    ["before", "after"].forEach((key) => {
+      const show = (src) => { if (src) { $(key + "Img").src = src; $(key + "Img").hidden = false; } };
+      show(get(key, null));
+      $(key).onchange = () => {
+        const file = $(key).files[0];
+        if (!file) return;
+        const img = new Image();
+        img.onload = () => {
+          const s = Math.min(1, 700 / Math.max(img.width, img.height));
+          const cv = document.createElement("canvas");
+          cv.width = img.width * s; cv.height = img.height * s;
+          cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+          const data = cv.toDataURL("image/jpeg", 0.8);
+          show(data); save(key, data);
+          URL.revokeObjectURL(img.src);
+        };
+        img.src = URL.createObjectURL(file);
+      };
+    });
+
+    update();
+  </script>
+</body>
+</html>
